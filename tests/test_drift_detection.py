@@ -302,8 +302,8 @@ class PrecisionTests(unittest.TestCase):
 
 
 class NullabilityTests(unittest.TestCase):
-    """A8: nullability. Off by default (CHECK_NULLABILITY) until INFER_SCHEMA's NULLABLE is
-    confirmed to reflect the data for CSV files."""
+    """A8: nullability. Off by default (CHECK_NULLABILITY): it is opt-in because it
+    relies on INFER_SCHEMA's NULLABLE reflecting the file's data."""
     nulls_in_id = [col("ACCOUNT_ID", "NUMBER(38,0)", nullable=True)] + REGISTERED[1:]
 
     def test_off_by_default(self):

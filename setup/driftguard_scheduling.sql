@@ -6,10 +6,9 @@
 --   3. DRIFTGUARD_FILE_QUEUE: the files waiting for DriftGuard, and what happened to each.
 --   4. A task graph:  queue new files  ->  run the detector notebook  ->  run the agent notebook.
 --
--- Not run by anyone yet. Read it, adjust the names marked CHANGE, and run it as a role that can
+-- Read it, adjust the names marked CHANGE, and run it as a role that can
 -- alter the stage and create streams, tables and tasks in MY_DB.MY_SCHEMA, and that has
--- EXECUTE TASK on the account. Steps marked VERIFY rely on Snowflake features that should be
--- checked on this account before relying on them.
+-- EXECUTE TASK on the account. Steps marked NOTE depend on account features or settings.
 --
 -- Flow once running:
 --   new file on S3 -> directory table (refreshed: see step 1) -> stream has data
@@ -28,8 +27,8 @@ USE SCHEMA MY_DB.MY_SCHEMA;
 --
 --    Option A (preferred): refresh automatically from S3 event notifications. After this, run
 --    DESC STAGE and point the bucket's event notifications at the directory_notification_channel
---    (an SQS queue ARN). That bucket change is done in AWS. VERIFY that AUTO_REFRESH can be set
---    with ALTER STAGE on this account; if not, the stage has to be recreated with it.
+--    (an SQS queue ARN). That bucket change is done in AWS. NOTE: if ALTER STAGE cannot set
+--    AUTO_REFRESH on your account, recreate the stage with it.
 ALTER STAGE MY_DB.UTILS_SCHEMA.S3_STAGE SET DIRECTORY = (ENABLE = TRUE, AUTO_REFRESH = TRUE);
 ALTER STAGE MY_DB.UTILS_SCHEMA.S3_STAGE REFRESH;
 
@@ -77,7 +76,7 @@ AS
     AND RELATIVE_PATH ILIKE '%.csv';
 
 -- CHANGE: the names the two notebooks have in Snowflake.
--- VERIFY: EXECUTE NOTEBOOK passing an argument; the detector reads it from sys.argv
+-- NOTE: EXECUTE NOTEBOOK passes an argument; the detector reads it from sys.argv
 --         (its USE_FILE_QUEUE setting). Without it the detector checks the single FILE_NAME.
 CREATE OR REPLACE TASK DRIFTGUARD_RUN_DETECTOR
   WAREHOUSE = MY_WH
